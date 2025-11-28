@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word2vec, produit scalaire, déterminant</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Déterminant de vecteurs-mots</h1>
+      <nav>
+        <a href="index.html">Produit scalaire</a>
+        <a href="three.html" class="active">Déterminant</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <h2>Charger les modèles de mots</h2>
+      <p>
+        Charger un fichier JSON de modèles de mots. Vous pouvez commencer avec les fichiers de démonstration fournis ou charger votre propre fichier.
+      </p>
+      <div class="row">
+        <input type="file" id="emb-file" accept="application/json" />
+        <button id="load-demo" type="button">Load English Demo</button>
+        <button id="load-fr-demo" type="button">Charger la démo fr</button>
+      </div>
+      <div id="emb-info" class="muted"></div>
+    </section>
+
+    <section class="card">
+      <h2>Déterminant</h2>
+      <form id="form-three">
+        <div class="row">
+          <label>
+            Mot 1
+            <input type="text" id="word1" placeholder="par exemple, roi" required />
+          </label>
+          <label>
+            Mot 2
+            <input type="text" id="word2" placeholder="par exemple, trésor" required />
+          </label>
+          <label>
+            Mot 3
+            <input type="text" id="word3" placeholder="par exemple, homme" required />
+          </label>
+          <label>
+            Montrer les N premières composantes :
+            <input type="number" id="firstN" value="10" min="1" step="1" />
+          </label>
+          <button type="submit">Compute</button>
+        </div>
+      </form>
+      <div id="results-three" class="results"></div>
+    </section>
+
+    
+  </main>
+
+  <script src="assets/app.js"></script>
+  <script>
+    // File load
+    const fileInput = document.getElementById('emb-file');
+    const infoDiv = document.getElementById('emb-info');
+    const loadDemoBtn = document.getElementById('load-demo');
+    const loadFrDemoBtn = document.getElementById('load-fr-demo');
+
+    fileInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const { count, dim } = await loadEmbeddingsFromFile(file);
+        infoDiv.textContent = `Vocabulaire chargé, ${count} mots, dimension ${dim}.`;
+      } catch (err) {
+        infoDiv.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    loadDemoBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch('data/embeddings-5k.json');
+        const json = await res.json();
+        const { count, dim } = loadEmbeddingsFromJSON(json);
+         infoDiv.textContent = `Vocabulaire chargé, ${count} mots, dimension ${dim}.`;
+     } catch (err) {
+        infoDiv.textContent = `Error loading demo: ${err.message}`;
+      }
+    });
+
+    loadFrDemoBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch('data/embeddings-fr-5k.json');
+        const json = await res.json();
+        const { count, dim } = loadEmbeddingsFromJSON(json);
+         infoDiv.textContent = `Vocabulaire chargé, ${count} mots, dimension ${dim}.`;
+     } catch (err) {
+        infoDiv.textContent = `Error loading French demo: ${err.message}`;
+      }
+    });
+
+    const formThree = document.getElementById('form-three');
+    const resultsThree = document.getElementById('results-three');
+
+    formThree.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w1 = document.getElementById('word1').value.trim().toLowerCase();
+      const w2 = document.getElementById('word2').value.trim().toLowerCase();
+      const w3 = document.getElementById('word3').value.trim().toLowerCase();
+      const n = parseInt(document.getElementById('firstN').value, 10) || 10;
+
+      if (!hasEmbeddingsLoaded()) {
+        resultsThree.innerHTML = renderError('Charger d\'abord un modèle.');
+        return;
+      }
+      const v1 = getVector(w1);
+      const v2 = getVector(w2);
+      const v3 = getVector(w3);
+      const missing = [!v1 ? w1 : null, !v2 ? w2 : null, !v3 ? w3 : null].filter(Boolean);
+      if (missing.length) {
+        resultsThree.innerHTML = renderError(`Mot(s) absents du dictionnaire: ${missing.join(', ')}`);
+        return;
+      }
+
+      const d = getDim();
+      const k = Math.min(10, n, d);
+
+      const G = gram3(v1, v2, v3);
+      const detG = det3(G);
+      const volume = detG > 0 ? Math.sqrt(detG) : 0;
+
+      resultsThree.innerHTML = `
+        <div class="grid-3">
+          <div>
+            <h3>Vecteur(${escapeHtml(w1)}) [Premières composantes ${k}/${d}]</h3>
+            ${renderVectorColumn(v1, k)}
+          </div>
+          <div>
+            <h3>Vecteur(${escapeHtml(w2)}) [Premières composantes ${k}/${d}]</h3>
+            ${renderVectorColumn(v2, k)}
+          </div>
+          <div>
+            <h3>Vector(${escapeHtml(w3)}) [Premières composantes ${k}/${d}]</h3>
+            ${renderVectorColumn(v3, k)}
+          </div>
+        </div>
+        <div class="metrics">
+          <div><strong>det(Gram):</strong> ${round6(detG)}</div>
+          <div><strong>Volume = sqrt(det(Gram)):</strong> ${round6(volume)}</div>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vecteurs et mots</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Produit scalaire de vecteurs-mots</h1>
+      <nav>
+        <a href="#" id="nav-two" class="active">Produit scalaire</a>
+        <a href="#" id="nav-three">Déterminant</a>
+        <a href="#" id="nav-info">Informations</a>
+        <a href="#" id="nav-game">Jeu</a>
+      </nav>
+    </header>
+
+    <section class="card">
+      <h2>Charger les modèles de mots</h2>
+      <p>
+        Charger un fichier JSON de modèles de mots.
+      </p>
+      <div class="row">
+        <label>
+          Modèle à charger
+        </label>
+        <select id="emb-select">
+            <option value="" selected>— Choisir —</option>
+            <option value="data/embeddings-5k.json">Anglais (5k)</option>
+            <option value="data/embeddings-fr-5k.json">Français (5k)</option>
+            <option value="data/embeddings-animaux.json">Animaux</option>
+            <option value="data/embeddings-metiers.json">Métiers</option>
+          </select>
+        <button id="emb-load" type="button">Charger</button>
+      </div>
+      <div id="emb-info" class="muted"></div>
+    </section>
+
+    <section id="section-game" class="card hidden">
+      <h2>Jeu</h2>
+      <p>Un mot mystère x est choisi parmi ces 10 mots. Testez des produits scalaires avec <em>x</em> (le mot mystère) en entrant un mot d'essai. Interdiction d'utiliser un des 10 mots listés.</p>
+      <div class="row">
+        <button id="game-new" type="button">Nouveau jeu</button>
+        <button id="game-reveal" type="button">Révéler</button>
+      </div>
+      <div id="game-status" class="muted"></div>
+      <h3>Liste des 10 mots</h3>
+      <div id="game-words" class="results"></div>
+      <form id="form-game">
+        <div class="row">
+          <label>
+            Mot d'essai (pour calculer x · mot d'essai )
+            <input type="text" id="probe-word" placeholder="par ex. roi" required />
+          </label>
+          <button type="submit">Tester</button>
+        </div>
+      </form>
+      <form id="form-guess" style="margin-top:.5rem;">
+        <div class="row">
+          <label>
+            Deviner le mot mystère
+            <input type="text" id="guess-word" placeholder="votre proposition" required />
+          </label>
+          <button type="submit">Deviner</button>
+        </div>
+      </form>
+      <h3>Historique des essais</h3>
+      <div id="game-history" class="results"></div>
+    </section>
+
+    <section id="section-two" class="card">
+      <h2>Produit scalaire</h2>
+      <form id="form-two">
+        <div class="row">
+          <label>
+            Mot 1
+            <input type="text" id="word1" placeholder="par exemple, roi" required />
+          </label>
+          <label>
+            Mot 2
+            <input type="text" id="word2" placeholder="par exemple, trésor" required />
+          </label>
+          <label>
+            Montrer les N premières composantes :
+            <input type="number" id="firstN" value="10" min="1" step="1" />
+          </label>
+          <button type="submit">Calculer</button>
+        </div>
+      </form>
+      <div id="results-two" class="results"></div>
+    </section>
+
+    <section id="section-three" class="card hidden">
+      <h2>Déterminant</h2>
+      <form id="form-three">
+        <div class="row">
+          <label>
+            Mot 1
+            <input type="text" id="word1" placeholder="par exemple, roi" required />
+          </label>
+          <label>
+            Mot 2
+            <input type="text" id="word2" placeholder="par exemple, trésor" required />
+          </label>
+          <label>
+            Mot 3
+            <input type="text" id="word3" placeholder="par exemple, homme" required />
+          </label>
+          <label>
+            Montrer les N premières composantes :
+            <input type="number" id="firstN" value="10" min="1" step="1" />
+          </label>
+          <button type="submit">Calculer</button>
+        </div>
+      </form>
+      <div id="results-three" class="results"></div>
+    </section>
+
+    <section id="section-info" class="card hidden">
+      <h2>Informations</h2>
+      <p>Affiche le nombre de mots du modèle chargé et la dimension des vecteurs.</p>
+      <div id="results-info" class="results"></div>
+    </section>
+
+    <section id="footer">
+      <p><a href="README.md">Infos sur ce projet</a></p>
+    </section>
+
+  <script src="assets/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initCommon();
+      initTwoWordsPage();
+      initThreeWordsPage();
+      initInfoPage();
+      initGamePage();
+      initTabs();
+    });
+  </script>
+</body>
+</html>
